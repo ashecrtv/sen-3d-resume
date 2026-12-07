@@ -8,4 +8,6 @@ export default defineConfig({
   base: './',
   plugins: [react(), editorSave()],
   server: { host: true, port: 5173 },
+  // guide.html = the how-it-works page (sticker-editor.html stays dev-only)
+  build: { rollupOptions: { input: { main: 'index.html', guide: 'guide.html' } } },
 })

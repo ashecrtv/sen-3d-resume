@@ -11,6 +11,10 @@ npm run dev        # http://localhost:5173
 npm run build      # type-check + bundle to web/dist (site + dist/embed/asher-hero.js)
 ```
 
+## Guide page
+
+`web/guide.html` (live at https://ashecrtv.github.io/sen-3d-resume/guide.html, not indexed by search engines) shows the model with the whole camera path in 3D, diagrams of the scroll timeline, the files and the publish pipeline, and step-by-step instructions.
+
 ## How it's put together
 
 - `web/src/Hero3D.tsx`: the hero. A tall section (`HERO_SCROLL_VH`) with a sticky full-screen canvas; scroll progress 0 → 1 plays the model's `CameraAction` clip from the first to the last frame, resting on each sticker. At 1 it holds the last frame and the page scrolls on. Hero text and labels are constants at the top of the file.

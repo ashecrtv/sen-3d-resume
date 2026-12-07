@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>How the 3D hero works | Asher Greene</title>
+<meta name="description" content="Guide to Asher Greene's scroll-driven 3D hero: the full camera path, how the files connect, and how to edit, rebuild and publish it." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%23121212%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-size=%2216%22 text-anchor=%22middle%22 fill=%22%23f6f5f0%22 font-family=%22Helvetica,Arial%22 font-weight=%22700%22%3EAG%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <p class="eyebrow">Asher Greene · 3D hero</p>
+  <h1>How the 3D hero works</h1>
+  <p class="lede">Everything the scroll does, in one place: the full camera path around the model, three diagrams of how it fits together, and step-by-step instructions for changing and publishing it.</p>
+  <nav aria-label="On this page">
+    <a href="#scope">1. Full scope in 3D</a>
+    <a href="#scroll">2. What scrolling does</a>
+    <a href="#parts">3. How the files connect</a>
+    <a href="#pipeline">4. Build and publish</a>
+    <a href="#howto">5. Instructions</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<section id="scope" class="block">
+  <h2><span>1</span> The full scope in 3D</h2>
+  <p>The green line is the path the camera flies as a visitor scrolls. Numbered dots are where it rests: the opening shot, the five career stickers, the wide shot and the turn. Drag to spin the scene, pinch or scroll to zoom. Move the slider (or press Play) to send the camera along the path; the inset shows what the visitor sees at that point.</p>
+  <div class="viewer">
+    <div id="view" class="view" role="img" aria-label="3D model of Asher's character with the camera path drawn around it and the stops numbered 0 to 7"></div>
+    <div class="inset" aria-hidden="true"><span>Visitor's view</span></div>
+    <p id="loading" class="loading" role="status">Loading the model…</p>
+  </div>
+  <div class="scrub">
+    <button id="play" type="button" aria-pressed="false">Play</button>
+    <label for="scrub" class="sr-only">Scroll progress</label>
+    <input id="scrub" type="range" min="0" max="1000" value="0" />
+    <output id="where" for="scrub">0% · Opening shot</output>
+  </div>
+  <ol id="stoplist" class="stoplist"></ol>
+</section>
+
+<section id="scroll" class="block">
+  <h2><span>2</span> What scrolling does</h2>
+  <p>The hero is a tall block (6 screens of scroll, set by <code>heroVh</code>) with the 3D pinned in place. How far you are through it (0–100%) picks a frame of the model's camera animation. The scroll is cut into equal slices, and inside each slice the camera slows down and rests on its sticker (<code>pause</code>) so the caption can be read.</p>
+  <div class="diagram" tabindex="0" aria-label="Scroll timeline diagram, scrolls sideways on small screens">
+  <svg viewBox="0 0 960 300" role="img" aria-labelledby="d1t d1d">
+    <title id="d1t">Scroll timeline</title>
+    <desc id="d1d">Scroll progress from 0 to 100 percent is split into six equal slices. 0 percent is the opening shot at frame 0 with the About text. The camera then rests on stop 1 Oglethorpe at frame 50, stop 2 AMB at frame 100, stop 3 Giants at 150, stop 4 Yankees at 200 and stop 5 Asher Greene Photo, the wide shot, at 250. The last slice turns the head, holds the last frame at 100 percent, then the page scrolls on to the site.</desc>
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#121212"/></marker></defs>
+    <g font-family="IBM Plex Mono, monospace" font-size="12" fill="#121212">
+      <text x="40" y="34">SCROLL PROGRESS</text>
+      <line x1="40" y1="120" x2="900" y2="120" stroke="#121212" stroke-width="1.5" marker-end="url(#ar)"/>
+      <rect x="40" y="96" width="143" height="48" fill="#dbd3b5"/><rect x="183" y="96" width="143" height="48" fill="#c9d3c0"/><rect x="326" y="96" width="143" height="48" fill="#dbd3b5"/><rect x="469" y="96" width="143" height="48" fill="#c9d3c0"/><rect x="612" y="96" width="143" height="48" fill="#dbd3b5"/><rect x="755" y="96" width="143" height="48" fill="#c9d3c0"/>
+      <!-- rest zones (pause) around each stop -->
+      <g fill="#6f906f" opacity=".85"><rect x="40" y="96" width="50" height="48"/><rect x="133" y="96" width="100" height="48"/><rect x="276" y="96" width="100" height="48"/><rect x="419" y="96" width="100" height="48"/><rect x="562" y="96" width="100" height="48"/><rect x="705" y="96" width="100" height="48"/><rect x="848" y="96" width="50" height="48"/></g>
+      <g text-anchor="middle">
+        <text x="40" y="168">0%</text><text x="183" y="168">17%</text><text x="326" y="168">33%</text><text x="469" y="168">50%</text><text x="612" y="168">67%</text><text x="755" y="168">83%</text><text x="898" y="168">100%</text>
+        <text x="40" y="188" fill="#555">frame 0</text><text x="183" y="188" fill="#555">50</text><text x="326" y="188" fill="#555">100</text><text x="469" y="188" fill="#555">150</text><text x="612" y="188" fill="#555">200</text><text x="755" y="188" fill="#555">250</text><text x="898" y="188" fill="#555">last</text>
+      </g>
+      <g font-family="Archivo, sans-serif" font-size="13" font-weight="700" text-anchor="middle">
+        <text x="56" y="74" text-anchor="start">0 Opening</text>
+        <text x="183" y="74">1 Oglethorpe</text><text x="326" y="74">2 AMB</text><text x="469" y="74">3 Giants</text><text x="612" y="74">4 Yankees</text><text x="755" y="74">5 Asher Greene Photo</text>
+        <text x="880" y="74" text-anchor="end">Turn</text>
+      </g>
+      <g font-family="Archivo, sans-serif" font-size="12" fill="#333">
+        <text x="40" y="226">About text + labels fade out by 6%</text>
+        <text x="40" y="246">Captions fade in on each green rest zone</text>
+        <text x="520" y="226">Fades to the site's off-white from 80% to 95%</text>
+        <text x="520" y="246">At 100% the pin lets go → About / Work / Contact</text>
+      </g>
+      <rect x="520" y="268" width="14" height="14" fill="#6f906f"/><text x="542" y="279">= camera holds still (pause 0.35 of a slice each side)</text>
+    </g>
+  </svg>
+  </div>
+</section>
+
+<section id="parts" class="block">
+  <h2><span>3</span> How the files connect</h2>
+  <p>Only a few files matter day to day. The model file carries the camera move and the stickers; the code reads it, adds the words, and draws it. The same code builds two outputs: the full page and a one-file embed for Format.</p>
+  <div class="diagram" tabindex="0" aria-label="File diagram, scrolls sideways on small screens">
+  <svg viewBox="0 0 960 400" role="img" aria-labelledby="d2t d2d">
+    <title id="d2t">How the files connect</title>
+    <desc id="d2d">me.glb (camera animation CameraAction, focus points focus-0 to focus-5, the stickers) feeds Scene.tsx, which draws the model, moves the camera and adds depth of field. heroStops.ts (résumé text per stop) and heroConfig.json (scroll length and pause) feed Hero3D.tsx, which pins the canvas, reads scroll and shows the text. Hero3D.tsx is used by App.tsx for the full site at index.html and by embed.tsx for asher-hero.js, which goes on the Format page.</desc>
+    <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#121212"/></marker></defs>
+    <g font-family="Archivo, sans-serif" font-size="13" fill="#121212">
+      <g stroke="#121212" stroke-width="1.4" fill="#fff">
+        <rect x="20" y="30" width="230" height="96" rx="8"/>
+        <rect x="20" y="160" width="230" height="70" rx="8"/>
+        <rect x="20" y="264" width="230" height="70" rx="8"/>
+        <rect x="340" y="30" width="230" height="96" rx="8"/>
+        <rect x="340" y="190" width="230" height="96" rx="8"/>
+        <rect x="660" y="140" width="130" height="60" rx="8"/>
+        <rect x="660" y="250" width="130" height="60" rx="8"/>
+      </g>
+      <rect x="820" y="140" width="125" height="60" rx="8" fill="#2f5d2f"/>
+      <rect x="820" y="250" width="125" height="60" rx="8" fill="#121212"/>
+      <g font-weight="700">
+        <text x="36" y="56">public/models/me.glb</text><text x="36" y="186">data/heroStops.ts</text><text x="36" y="290">heroConfig.json</text>
+        <text x="356" y="56">scene/Scene.tsx</text><text x="356" y="216">Hero3D.tsx</text>
+        <text x="676" y="166">App.tsx</text><text x="676" y="276">embed.tsx</text>
+        <text x="836" y="166" fill="#fff">index.html</text><text x="836" y="276" fill="#f6f5f0">asher-hero.js</text>
+      </g>
+      <g font-size="12" fill="#444">
+        <text x="36" y="78">CameraAction (camera move)</text><text x="36" y="96">focus-0 … focus-5 (focus points)</text><text x="36" y="114">stickers on the face</text>
+        <text x="36" y="206">résumé text for each stop</text>
+        <text x="36" y="310">scroll length + pause</text>
+        <text x="356" y="78">draws the model + lights</text><text x="356" y="96">scroll → camera frame</text><text x="356" y="114">depth of field, bloom</text>
+        <text x="356" y="238">pins the 3D while you scroll</text><text x="356" y="256">reads scroll progress 0 → 1</text><text x="356" y="274">About text, captions, fades</text>
+        <text x="676" y="186">site page</text><text x="676" y="296">Format build</text>
+        <text x="836" y="186" fill="#fff">GitHub Pages</text><text x="836" y="296" fill="#f6f5f0">Format HTML</text>
+      </g>
+      <g stroke="#121212" stroke-width="1.4" fill="none" marker-end="url(#ar2)">
+        <path d="M250 78H336"/>
+        <path d="M250 195C300 195 300 225 336 228"/>
+        <path d="M250 299C300 299 300 260 336 256"/>
+        <path d="M455 126V186"/>
+        <path d="M570 220C615 220 615 172 656 170"/>
+        <path d="M570 256C615 256 615 280 656 280"/>
+        <path d="M790 170H816"/>
+        <path d="M790 280H816"/>
+      </g>
+    </g>
+  </svg>
+  </div>
+</section>
+
+<section id="pipeline" class="block">
+  <h2><span>4</span> Build and publish</h2>
+  <p>How the character got from a photo to the live site. You only repeat the right-hand half when you change something: edit, rebuild (only if the model or stickers changed), push, and GitHub publishes it.</p>
+  <div class="diagram" tabindex="0" aria-label="Pipeline diagram, scrolls sideways on small screens">
+  <svg viewBox="0 0 960 250" role="img" aria-labelledby="d3t d3d">
+    <title id="d3t">Build and publish pipeline</title>
+    <desc id="d3d">Done once: photo, then ChatGPT cartoon, then Tripo 3D model. Repeat when changing: sticker editor, Blender build script making me.glb, git push, GitHub Actions builds, GitHub Pages hosts, and the Format page loads the embed script.</desc>
+    <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#121212"/></marker></defs>
+    <g font-family="Archivo, sans-serif" fill="#121212">
+      <text x="20" y="30" font-family="IBM Plex Mono, monospace" font-size="12">DONE ONCE</text>
+      <text x="345" y="30" font-family="IBM Plex Mono, monospace" font-size="12">REPEAT WHEN YOU CHANGE SOMETHING</text>
+      <line x1="330" y1="16" x2="330" y2="236" stroke="#bbb" stroke-dasharray="4 4"/>
+      <g stroke="#121212" stroke-width="1.4" fill="#fff">
+        <rect x="20" y="60" width="88" height="62" rx="8"/><rect x="128" y="60" width="88" height="62" rx="8"/><rect x="236" y="60" width="80" height="62" rx="8"/>
+        <rect x="345" y="60" width="96" height="62" rx="8"/><rect x="461" y="60" width="96" height="62" rx="8"/><rect x="577" y="60" width="84" height="62" rx="8"/><rect x="681" y="60" width="84" height="62" rx="8"/>
+      </g>
+      <rect x="785" y="60" width="78" height="62" rx="8" fill="#2f5d2f"/><rect x="873" y="60" width="78" height="62" rx="8" fill="#121212"/>
+      <g font-size="13" font-weight="700" text-anchor="middle">
+        <text x="64" y="88">Photo</text><text x="172" y="88">Cartoon</text><text x="276" y="88">3D model</text>
+        <text x="393" y="88">Sticker</text><text x="509" y="88">Blender</text><text x="619" y="88">git push</text><text x="723" y="88">Actions</text>
+        <text x="824" y="88" fill="#fff">Pages</text><text x="912" y="88" fill="#f6f5f0">Format</text>
+      </g>
+      <g font-size="11" fill="#444" text-anchor="middle">
+        <text x="64" y="106">your picture</text><text x="172" y="106">ChatGPT v2</text><text x="276" y="106">Tripo H2.5</text>
+        <text x="393" y="106">editor (3D)</text><text x="509" y="106">build_glb.py</text><text x="619" y="106">to main</text><text x="723" y="106">builds site</text>
+        <text x="824" y="106" fill="#fff">hosts it</text><text x="912" y="106" fill="#f6f5f0">HTML block</text>
+      </g>
+      <g stroke="#121212" stroke-width="1.4" marker-end="url(#ar3)">
+        <path d="M108 91H124"/><path d="M216 91H232"/><path d="M316 91H341"/><path d="M441 91H457"/><path d="M557 91H573"/><path d="M661 91H677"/><path d="M765 91H781"/><path d="M863 91H869"/>
+      </g>
+      <g font-size="12" fill="#333">
+        <text x="345" y="160">Words only (captions, About, scroll length)? Skip Sticker + Blender:</text>
+        <text x="345" y="180">edit the file, then git push. The site updates in about a minute.</text>
+        <text x="345" y="210">Format never needs re-pasting: it always loads the latest asher-hero.js.</text>
+      </g>
+    </g>
+  </svg>
+  </div>
+</section>
+
+<section id="howto" class="block">
+  <h2><span>5</span> Instructions</h2>
+  <p>Every command runs in Terminal from the project folder. Start the preview first so you can see changes as you save:</p>
+  <pre><code>cd ~/Desktop/sen-3d-resume/web
+npm run dev</code></pre>
+  <p>Then open <code>http://localhost:5173</code>.</p>
+
+  <div class="cards">
+    <article class="card">
+      <h3>Change the words</h3>
+      <ol>
+        <li>About title and paragraph: <code>web/src/Hero3D.tsx</code>, the <code>HERO_COPY</code> block at the top.</li>
+        <li>Corner labels (name, role, “Portfolio — 2026”): <code>LABELS</code> in the same file.</li>
+        <li>Caption for each sticker stop: <code>web/src/data/heroStops.ts</code>, one block per stop, in camera order.</li>
+        <li>Save; the preview updates by itself.</li>
+      </ol>
+    </article>
+    <article class="card">
+      <h3>Change scroll length or the pause</h3>
+      <ol>
+        <li>Open <code>web/src/heroConfig.json</code>.</li>
+        <li><code>heroVh</code> = how many screens the 3D lasts (600 = 6 screens). Lower is quicker.</li>
+        <li><code>pause</code> = how long the camera rests on each sticker, 0 to 0.45.</li>
+      </ol>
+    </article>
+    <article class="card">
+      <h3>Move, resize or swap stickers</h3>
+      <ol>
+        <li>With the preview running, open <code>http://localhost:5173/sticker-editor.html</code>.</li>
+        <li>Drag stickers on the face; Shift + scroll resizes; the sliders rotate.</li>
+        <li>Rebuild the model with the three commands in the README (“Move stickers in 3D”). It takes about a minute.</li>
+        <li>Check the preview, then publish.</li>
+      </ol>
+    </article>
+    <article class="card">
+      <h3>Swap the 3D model</h3>
+      <p>A new <code>web/public/models/me.glb</code> needs:</p>
+      <ul class="check">
+        <li>a camera with an animation named <code>CameraAction</code> (24 fps): opening, a stop every 50 frames, wide, turn</li>
+        <li>empties <code>focus-0</code> (start) and <code>focus-1</code> … <code>focus-5</code> (one per stop)</li>
+        <li>optional: <code>focus-end</code>; meshes named with “eye” follow the cursor</li>
+      </ul>
+      <p>The dev console lists anything missing.</p>
+    </article>
+    <article class="card">
+      <h3>Publish</h3>
+      <ol>
+        <li>Check it builds: <code>npm run build</code></li>
+        <li>Save and send: <code>git add -A</code>, then <code>git commit -m "what changed"</code>, then <code>git push</code></li>
+        <li>GitHub Actions publishes in about a minute: <a href="https://ashecrtv.github.io/sen-3d-resume/">ashecrtv.github.io/sen-3d-resume</a></li>
+      </ol>
+    </article>
+    <article class="card">
+      <h3>Put it on Format</h3>
+      <ol>
+        <li>On a Custom Page: Add section → Media → HTML (needs Format Pro).</li>
+        <li>Paste this and save:</li>
+      </ol>
+      <pre class="snippet"><code id="snippet">&lt;div id="asher-hero"&gt;&lt;/div&gt;
+&lt;script type="module" src="https://ashecrtv.github.io/sen-3d-resume/embed/asher-hero.js"&gt;&lt;/script&gt;</code></pre>
+      <button type="button" class="copy" data-copy="snippet">Copy snippet</button>
+      <p class="small">If Format shows the block inside a frame, use the iframe version in the README instead.</p>
+    </article>
+  </div>
+
+  <h3 class="sub">If something looks wrong</h3>
+  <dl class="faq">
+    <dt>Blank green screen on a phone</dt><dd>The phone is still preparing the model; the loading ring now stays until the model is drawn (up to 20 seconds on slow phones). Reload once if it never appears.</dd>
+    <dt>Stickers flicker or show lines</dt><dd>Rebuild with the README command exactly as written (it keeps the stickers just above the skin).</dd>
+    <dt>The page didn't update after a push</dt><dd>Open the repo's Actions tab on GitHub and check the latest run is green, then hard-refresh (Cmd + Shift + R).</dd>
+    <dt>Reduced motion</dt><dd>Visitors who turn off animations see a still of the last frame and the résumé as a list, by design.</dd>
+  </dl>
+</section>
+</main>
+
+<footer class="foot">Built on <a href="https://github.com/dayinji/sen-3d-resume">sen-3d-resume</a> by <a href="https://about.senbuzy.com">Sen Zheng</a> (MIT licence). <a href="./">Back to the site</a></footer>
+<script type="module" src="/src/guide/guide.ts"></script>
+</body>
+</html>

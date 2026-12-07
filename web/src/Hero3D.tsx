@@ -6,6 +6,7 @@ import Scene from './scene/Scene'
 import { HERO_STOPS, type HeroStop } from './data/heroStops'
 import heroConfig from './heroConfig.json'
 import { BRAND } from './brand'
+import { isMobileDevice } from './device'
 
 // Edit these to change the hero. HERO_SCROLL_VH = how much page scroll the whole 3D part takes
 // (tools/editor writes it to heroConfig.json); PAUSE = how long the camera rests on each sticker (0–0.45).
@@ -75,7 +76,7 @@ export default function Hero3D({ fullBleed = false }: { fullBleed?: boolean }) {
           <Canvas
             className="hero3d-canvas"
             shadows={{ type: THREE.PCFShadowMap }}
-            dpr={[1, 2]}
+            dpr={isMobileDevice() ? [1, 1.5] : [1, 2]} // phones: less GPU memory, so iOS doesn't drop the WebGL context
             camera={{ position: [0, 5, 19], fov: 39, near: 0.1, far: 500 }}
             gl={{ antialias: false, stencil: false, depth: true, toneMapping: THREE.ACESFilmicToneMapping }}
             aria-hidden="true"

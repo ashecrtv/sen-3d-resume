@@ -14,9 +14,20 @@ export default function LoadingScreen() {
   const peak = useRef(0)
   peak.current = Math.max(peak.current, Math.min(Math.max(progress, 0), 100))
 
+  // done = files downloaded AND the model has drawn (Scene fires hero3d-ready); 20 s fallback so it never sticks
+  const [drawn, setDrawn] = useState(false)
   useEffect(() => {
-    if (progress >= 100) setReached(true)
-  }, [progress])
+    const on = () => setDrawn(true)
+    window.addEventListener('hero3d-ready', on)
+    const t = setTimeout(on, 20000)
+    return () => {
+      window.removeEventListener('hero3d-ready', on)
+      clearTimeout(t)
+    }
+  }, [])
+  useEffect(() => {
+    if (progress >= 100 && drawn) setReached(true)
+  }, [progress, drawn])
 
   // after 100%: short hold, fade out, unmount (once)
   useEffect(() => {

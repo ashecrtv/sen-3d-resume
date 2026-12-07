@@ -289,6 +289,7 @@ function Model({ progressRef, focusRef, frameRef, keysRef, pause }: Refs & { pau
   const isMobile = useRef(isMobileDevice())
 
   const frameSmooth = useRef(-1)
+  const drawn = useRef(0)
   const posA = useRef(new THREE.Vector3())
   const posB = useRef(new THREE.Vector3())
   const tmpVec = useRef(new THREE.Vector3())
@@ -311,6 +312,8 @@ function Model({ progressRef, focusRef, frameRef, keysRef, pause }: Refs & { pau
   }
 
   useFrame((_, dt) => {
+    // the loader waits for this: phones need seconds after download to decode and upload the model
+    if (drawn.current < 3 && ++drawn.current === 3) window.dispatchEvent(new Event('hero3d-ready'))
     const segs = keys.length - 1
     // 1) scroll progress → segment + eased position inside it (pauses at every key)
     const p = THREE.MathUtils.clamp(progressRef.current, 0, 1)
@@ -353,9 +356,8 @@ function Model({ progressRef, focusRef, frameRef, keysRef, pause }: Refs & { pau
       // phones: the desktop framing puts the sticker in the left third, which is off-screen on a narrow
       // screen; from the first stop on, turn the camera to centre the focus just above the bottom caption
       if (isMobile.current && keys.length > 2) {
-        const close =
-          THREE.MathUtils.smoothstep(frame, 0, keys[1]) *
-          (1 - THREE.MathUtils.smoothstep(frame, keys[keys.length - 2], keys[keys.length - 1])) // off again during the turn
+        // stays on through the turn too: the desktop turn framing pushes the head off a narrow screen
+        const close = THREE.MathUtils.smoothstep(frame, 0, keys[1])
         if (close > 0) {
           const dist = camera.position.distanceTo(focusRef.current)
           tmpVec.current.set(0, 1, 0).applyQuaternion(camera.quaternion).multiplyScalar(-dist * 0.05).add(focusRef.current)
