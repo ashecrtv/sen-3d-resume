@@ -57,13 +57,13 @@ pre { background: var(--ink); color: var(--page); padding: 14px 16px; border-rad
 pre code { background: none; padding: 0; color: inherit; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-top: 24px; }
 .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; min-width: 0; }
-.card h3 { margin: 0 0 10px; font-size: 18px; }
+.card h3 { margin: 0 0 10px; font-size: 20px; }
 .card ol, .card ul { padding-left: 20px; margin: 0 0 8px; }
 .card li { margin-bottom: 6px; }
 .check { list-style: '✓  '; }
 .small { font-size: 13px; color: var(--muted); }
 .copy { margin: 4px 0 8px; }
-.sub { margin: 40px 0 8px; font-size: 20px; }
+.sub { margin: 40px 0 8px; font-size: 22px; }
 .faq dt { font-weight: 700; margin-top: 14px; }
 .faq dd { margin: 4px 0 0; max-width: 68ch; color: var(--muted); }
 .foot { padding-top: 56px; padding-bottom: 48px; font-size: 14px; color: var(--muted); }
