@@ -15,6 +15,31 @@ useGLTF.preload(MODEL_URL)
 // 'unlit' = the model's painted texture only (no scene lighting).
 const LOOK = 'reference' as 'reference' | 'unlit'
 const UNLIT = LOOK === 'unlit'
+// Shirt colour: SHIRT = null keeps the original black tee; a hex colour (e.g. '#f6f5f0') repaints it.
+// The shirt is found as the dark, grey pixels below the collar line (COLLAR_Y, model space, y up),
+// and its painted folds are kept so it still reads as fabric.
+const SHIRT: string | null = null
+const COLLAR_Y = -0.42
+const shirtUniforms = {
+  uShirt: { value: new THREE.Color(SHIRT ?? '#000000') },
+  uShirtOn: { value: SHIRT ? 1 : 0 },
+  uCollarY: { value: COLLAR_Y },
+}
+const SHIRT_GLSL = `
+uniform vec3 uShirt;
+uniform float uShirtOn;
+uniform float uCollarY;
+varying float vObjY;
+vec3 recolorShirt(vec3 c) {
+  if (uShirtOn < 0.5) return c;
+  float lum = dot(c, vec3(0.299, 0.587, 0.114));
+  float sat = max(max(c.r, c.g), c.b) - min(min(c.r, c.g), c.b);
+  float m = (1.0 - smoothstep(uCollarY - 0.02, uCollarY + 0.02, vObjY))
+          * (1.0 - smoothstep(0.24, 0.36, lum))
+          * (1.0 - smoothstep(0.06, 0.12, sat));
+  vec3 fabric = uShirt * clamp(0.55 + lum * 6.0, 0.45, 1.25);
+  return mix(c, fabric, m);
+}`
 const FPS = 24 // CameraAction is authored at 24 fps; its frame count is read from the clip at runtime
 const FRAMES_PER_STOP = 50 // build_glb.py convention: sticker stop k sits at frame 50·k
 
@@ -138,10 +163,18 @@ function Model({ progressRef, focusRef, frameRef, keysRef, pause }: Refs & { pau
           m.envMapIntensity = 0.7
           // soften the brightest painted areas (teeth, grill, eye whites) so they don't blow out under the lights
           m.onBeforeCompile = (sh: any) => {
-            sh.fragmentShader = sh.fragmentShader.replace(
-              '#include <map_fragment>',
-              '#include <map_fragment>\n diffuseColor.rgb = min(diffuseColor.rgb, 0.52 + (diffuseColor.rgb - 0.52) * 0.3);'
-            )
+            sh.uniforms.uShirt = shirtUniforms.uShirt
+            sh.uniforms.uShirtOn = shirtUniforms.uShirtOn
+            sh.uniforms.uCollarY = shirtUniforms.uCollarY
+            sh.vertexShader = sh.vertexShader
+              .replace('#include <common>', '#include <common>\nvarying float vObjY;')
+              .replace('#include <begin_vertex>', '#include <begin_vertex>\n vObjY = position.y;')
+            sh.fragmentShader = sh.fragmentShader
+              .replace('#include <common>', `#include <common>\n${SHIRT_GLSL}`)
+              .replace(
+                '#include <map_fragment>',
+                '#include <map_fragment>\n diffuseColor.rgb = min(diffuseColor.rgb, 0.52 + (diffuseColor.rgb - 0.52) * 0.3);\n diffuseColor.rgb = recolorShirt(diffuseColor.rgb);'
+              )
           }
           m.needsUpdate = true
         }
@@ -195,6 +228,7 @@ function Model({ progressRef, focusRef, frameRef, keysRef, pause }: Refs & { pau
     const start = named['focus-0'] || named['focus-start'] || null
     const end = named['focus-end'] || null
     const box = new THREE.Box3().setFromObject(clone)
+    if (import.meta.env.DEV) (window as any).__shirt = shirtUniforms
     return { model: clone, eyes, anchors: { start, stops, end }, glbCam, center: box.getCenter(new THREE.Vector3()) }
   }, [scene, get])
 
