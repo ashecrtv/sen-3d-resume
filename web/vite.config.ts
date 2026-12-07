@@ -1,9 +1,11 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+// @ts-expect-error plain-JS dev plugin (no types): lets the 3D sticker editor save its layout
+import editorSave from './editor-save-plugin.js'
 
 export default defineConfig({
-  // 打包后资源用相对路径（dist/index.html 引用 ./assets/...，可放任意子目录/直接打开）
+  // relative asset paths: dist/ works from any folder or subdirectory
   base: './',
-  plugins: [react()],
+  plugins: [react(), editorSave()],
   server: { host: true, port: 5173 },
 })

@@ -1,0 +1,332 @@
+/* Hero styles: self-contained so the hero can be embedded in another site (src/embed.tsx).
+   Variables and resets live on .hero3d, not :root/*, so they never touch the host page. */
+.hero3d {
+  --page: #f6f5f0; /* ashergreenephoto.com background */
+  --page-ink: #121212;
+  --ink: #f4f1ea;
+  --muted: rgba(242, 239, 232, 0.62);
+  --faint: rgba(242, 239, 232, 0.14);
+  --accent: #ffd9b3;
+  --display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  --script: 'Mansalva', 'Archivo', cursive;
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 400;
+  text-align: left;
+  line-height: normal;
+  letter-spacing: normal;
+  text-transform: none;
+}
+/* embedded: span the whole viewport width even inside a narrow content column */
+.hero3d.full-bleed {
+  width: calc(100vw - var(--asher-sbw, 0px));
+  left: 50%;
+  margin-left: calc((100vw - var(--asher-sbw, 0px)) / -2);
+}
+.hero3d *,
+.hero3d *::before,
+.hero3d *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+.hero3d canvas {
+  display: block;
+}
+.hero3d a {
+  color: inherit;
+}
+
+/* ---------- Hero: tall scroll container with a sticky full-screen canvas ---------- */
+.hero3d {
+  position: relative;
+  color: var(--ink); /* hero text is light over the 3D; the page below uses the site's dark ink */
+}
+
+.hero3d-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: linear-gradient(#6f906f, #dbd3b5); /* the scene's own gradient, shown until WebGL draws its first frame */
+}
+
+/* fade into the page below (opacity follows scroll, see Hero3D.tsx): hides the bust's cut-off edge
+   and hands off to the site's off-white */
+.hero-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 36vh;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(246, 245, 240, 0), rgba(246, 245, 240, 0.75) 45%, var(--page));
+}
+
+.hero3d.is-static .hero3d-sticky {
+  position: relative;
+}
+
+.hero3d-canvas {
+  position: absolute !important;
+  inset: 0;
+  z-index: 0;
+}
+
+/* frame, + corners and corner labels */
+.hero-chrome {
+  --m: clamp(16px, 2.4vh, 30px);
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.hero-frame {
+  position: absolute;
+  inset: var(--m);
+  border: 1px solid rgba(242, 239, 232, 0.12);
+}
+
+.hero-mark {
+  position: absolute;
+  font: 13px/1 var(--mono);
+  color: rgba(242, 239, 232, 0.4);
+}
+.hero-mark.tl { top: var(--m); left: var(--m); transform: translate(-50%, -50%); }
+.hero-mark.tr { top: var(--m); right: var(--m); transform: translate(50%, -50%); }
+.hero-mark.bl { bottom: var(--m); left: var(--m); transform: translate(-50%, 50%); }
+.hero-mark.br { bottom: var(--m); right: var(--m); transform: translate(50%, 50%); }
+
+.hero-meta {
+  position: absolute;
+  font: 500 clamp(9px, 0.9vw, 11px) / 1.6 var(--mono);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(242, 239, 232, 0.6);
+}
+.hero-meta .hm-name {
+  display: block;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.25em;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+.hm-tl { top: calc(var(--m) + 16px); left: calc(var(--m) + 20px); }
+.hm-tr { top: calc(var(--m) + 16px); right: calc(var(--m) + 20px); text-align: right; }
+.hm-bl { bottom: calc(var(--m) + 16px); left: calc(var(--m) + 20px); }
+.hm-right {
+  top: 50%;
+  right: calc(var(--m) + 7px);
+  writing-mode: vertical-rl;
+  transform: translateY(-50%);
+}
+
+/* headline + one line, low over the shirt */
+.hero-copy {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(56px, 11vh, 120px);
+  z-index: 5;
+  width: min(760px, 86vw);
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+}
+
+.hero-copy h1 {
+  font: 400 clamp(44px, 6.4vw, 92px) / 1 var(--script);
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+  text-shadow: 0 2px 24px rgba(11, 18, 32, 0.55);
+}
+
+.hero-copy p {
+  margin: 14px auto 0;
+  max-width: 68ch;
+  font: 400 clamp(11.5px, 0.95vw, 13.5px) / 1.6 var(--mono);
+  color: rgba(242, 239, 232, 0.88);
+  text-shadow: 0 1px 12px rgba(11, 18, 32, 0.7);
+}
+
+.scroll-cue {
+  margin-top: 3vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font: 500 10px var(--mono);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.scroll-cue-label { animation: cuePulse 2.4s ease-in-out infinite; }
+.scroll-cue-track {
+  position: relative;
+  width: 1px;
+  height: 44px;
+  overflow: hidden;
+  background: linear-gradient(rgba(242, 239, 232, 0.3), rgba(242, 239, 232, 0.04));
+}
+.scroll-cue-dot {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 3px;
+  height: 9px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 6px rgba(255, 217, 179, 0.8);
+  animation: cueDot 1.9s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes cueDot {
+  0% { transform: translateY(-10px); opacity: 0; }
+  25%, 75% { opacity: 1; }
+  100% { transform: translateY(44px); opacity: 0; }
+}
+@keyframes cuePulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+/* wide screens: the face fills the middle, so the headline sits in the empty left column */
+@media (min-aspect-ratio: 5/4) {
+  .hero-copy {
+    left: clamp(40px, 6vw, 110px);
+    bottom: clamp(72px, 16vh, 180px);
+    width: min(460px, 28vw);
+    transform: none;
+    text-align: left;
+  }
+  .hero-copy h1 {
+    font-size: clamp(40px, 4.6vw, 76px);
+  }
+  .hero-copy p {
+    margin-left: 0;
+  }
+  .scroll-cue {
+    align-items: flex-start;
+  }
+}
+
+/* ---------- Sticker stop captions (exact résumé text) ---------- */
+.stop-captions {
+  position: absolute;
+  top: 50%;
+  right: clamp(32px, 6vw, 96px);
+  z-index: 5;
+  width: min(420px, 38vw);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.stop-captions {
+  display: grid;
+  align-items: center;
+}
+.stop-captions .stop-caption {
+  grid-area: 1 / 1;
+}
+
+.stop-caption {
+  padding: 22px 24px;
+  background: rgba(11, 18, 32, 0.72);
+  border-left: 2px solid var(--accent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.sc-dates {
+  font: 500 11px var(--mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.sc-org {
+  margin-top: 8px;
+  font: 800 clamp(20px, 1.8vw, 26px) / 1.1 var(--display);
+  letter-spacing: -0.01em;
+}
+.sc-org span {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.sc-role {
+  margin-top: 6px;
+  font: italic 400 14px / 1.45 var(--display);
+  color: var(--ink);
+}
+
+.stop-caption ul {
+  margin-top: 12px;
+  padding-left: 16px;
+  display: grid;
+  gap: 8px;
+  font: 400 12.5px / 1.55 var(--mono);
+  color: rgba(242, 239, 232, 0.82);
+}
+
+.stops-static {
+  display: grid;
+  gap: 16px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 64px 24px;
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 640px) {
+  .hero-copy {
+    bottom: 0;
+    width: 100%;
+    padding: 72px 20px 28px;
+    background: linear-gradient(to bottom, rgba(11, 18, 32, 0), rgba(11, 18, 32, 0.82) 38%);
+  }
+  .hero-copy h1 {
+    font-size: 44px;
+  }
+  .hero-copy p {
+    font-size: 11px;
+  }
+  .scroll-cue {
+    margin-top: 14px;
+  }
+  .hm-right,
+  .hm-bl {
+    display: none;
+  }
+  .stop-captions {
+    top: auto;
+    bottom: 20px;
+    left: 16px;
+    right: 16px;
+    width: auto;
+    transform: none;
+  }
+  .stop-captions {
+    align-items: end;
+  }
+  .stop-caption {
+    padding: 16px 18px;
+  }
+  /* phones: dates, organisation and role only, so the sticker stays visible above */
+  .stop-captions .stop-caption ul {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue-label,
+  .scroll-cue-dot,
+  .loading-ring {
+    animation: none;
+  }
+}
+

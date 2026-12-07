@@ -11,3 +11,5 @@ deploy/
 # Blender 自动备份
 *.blend1
 *.blend2
+tools/
+web/editor-assets/

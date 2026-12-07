@@ -1,17 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { useProgress } from '@react-three/drei'
 
-// 全屏加载遮罩：读取 three LoadingManager 进度（useProgress），
-// 模型/贴图全部加载完（进度到过 100）后淡出并卸载，确保进入时场景已就绪。
-// 纯动态 UI：随真实进度填充的旋转圆环，无文字。
-// 用 CSS 过渡 + setTimeout 控制淡出/卸载（不依赖 rAF，后台/离屏也可靠）。
+// Full-screen loading cover: reads three's LoadingManager progress (useProgress) and fades out
+// once the model and textures have loaded. A spinning ring fills with real progress; no text.
+// Fade/unmount use a CSS transition + setTimeout (no rAF, so it works in background tabs too).
 export default function LoadingScreen() {
   const { progress } = useProgress()
-  // reached：进度是否到过 100%（单向 false→true，避免分批加载的抖动）
+  // reached: progress has hit 100% once (one-way, so batched loading can't flicker it)
   const [reached, setReached] = useState(false)
-  const [hiding, setHiding] = useState(false) // 开始淡出
-  const [removed, setRemoved] = useState(false) // 彻底卸载
-  // 记录最高进度，防止分批注册资源时圆环回缩
+  const [hiding, setHiding] = useState(false) // fading out
+  const [removed, setRemoved] = useState(false) // unmounted
+  // keep the highest progress so the ring never shrinks back
   const peak = useRef(0)
   peak.current = Math.max(peak.current, Math.min(Math.max(progress, 0), 100))
 
@@ -19,7 +18,7 @@ export default function LoadingScreen() {
     if (progress >= 100) setReached(true)
   }, [progress])
 
-  // 到过 100% 后：停留片刻 → 淡出 → 卸载（一次性，锁定不受后续进度变化影响）
+  // after 100%: short hold, fade out, unmount (once)
   useEffect(() => {
     if (!reached) return
     const t1 = setTimeout(() => setHiding(true), 400)

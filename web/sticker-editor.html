@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="robots" content="noindex" />
+<title>3D sticker editor</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #12151b; color: #e9e9e9; font: 13px/1.45 -apple-system, system-ui, sans-serif; }
+  body { display: flex; }
+  #view { flex: 1; position: relative; }
+  #view canvas { display: block; }
+  aside { width: 300px; padding: 16px; overflow-y: auto; border-left: 1px solid #262b33; }
+  h1 { font-size: 15px; margin: 0 0 6px; }
+  .hint { color: #a7adb8; margin: 0 0 12px; }
+  .modes { display: flex; gap: 6px; margin-bottom: 12px; }
+  .modes button { flex: 1; padding: 8px; border: 1px solid #39414d; background: #1b2028; color: #ddd; border-radius: 6px; cursor: pointer; }
+  .modes button.on { background: #6f906f; border-color: #6f906f; color: #0e110e; font-weight: 600; }
+  .row { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 6px; cursor: pointer; }
+  .row.sel { background: #252b35; }
+  .row img { width: 28px; height: 28px; object-fit: contain; }
+  .row span { flex: 1; text-transform: capitalize; }
+  label.ctl { display: block; margin: 12px 0 3px; color: #b9bfca; }
+  input[type=range] { width: 100%; }
+  #status { margin-top: 10px; color: #9fd49f; min-height: 1.4em; }
+  button.small { margin-top: 12px; padding: 8px 10px; border: 0; border-radius: 6px; background: #39414d; color: #eee; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div id="view"></div>
+  <aside>
+    <h1>3D sticker editor</h1>
+    <p class="hint">Pick a sticker in the list (or click it on the face). In <b>Move</b> mode, drag it over the face. In <b>Turn view</b> mode, drag to spin the head. Right-drag always spins, scroll zooms. Changes save automatically; tell Claude "apply the 3D editor layout" when you're done.</p>
+    <div class="modes"><button id="mMove" class="on">Move sticker</button><button id="mTurn">Turn view</button></div>
+    <div id="list"></div>
+    <label class="ctl">Size <b id="sv"></b></label>
+    <input id="size" type="range" min="0.04" max="0.5" step="0.005" />
+    <label class="ctl">Rotation <b id="rv"></b></label>
+    <input id="roll" type="range" min="-180" max="180" step="1" />
+    <label class="ctl">Hero scroll length <b id="hv"></b></label>
+    <input id="hero" type="range" min="300" max="1000" step="50" />
+    <label class="ctl">Pause at each sticker <b id="pv"></b></label>
+    <input id="pause" type="range" min="0" max="0.45" step="0.05" />
+    <button class="small" id="reset">Reset to the current build</button>
+    <div id="status"></div>
+  </aside>
+  <script type="module" src="/src/editor/editor3d.ts"></script>
+</body>
+</html>
