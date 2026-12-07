@@ -10,6 +10,7 @@
   --display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
   --script: 'Mansalva', 'Archivo', cursive;
+  --serif: 'Cormorant Upright', Georgia, serif;
   font-family: var(--display);
   font-size: 16px;
   font-weight: 400;
@@ -130,27 +131,39 @@
 .hero-copy {
   position: absolute;
   left: 50%;
-  bottom: clamp(56px, 11vh, 120px);
+  bottom: 6vh;
   z-index: 5;
-  width: min(760px, 86vw);
+  width: min(708px, 100vw);
+  padding: 0 24px;
   transform: translateX(-50%);
   text-align: center;
   pointer-events: none;
 }
 
+/* same bottom shade as the reference, so the paragraph reads over the backdrop */
+.hero-copy::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -6vh;
+  z-index: -1;
+  width: 100vw;
+  height: 35vh;
+  transform: translateX(-50%);
+  background: linear-gradient(to top, rgba(9, 33, 22, 0.5), rgba(9, 33, 22, 0));
+}
+
 .hero-copy h1 {
-  font: 400 clamp(44px, 6.4vw, 92px) / 1 var(--script);
+  margin-bottom: 0.3em;
+  font: 400 clamp(30px, 7.2vw, 80px) / 1 var(--script);
   letter-spacing: 0.01em;
   text-wrap: balance;
-  text-shadow: 0 2px 24px rgba(11, 18, 32, 0.55);
 }
 
 .hero-copy p {
-  margin: 14px auto 0;
-  max-width: 68ch;
-  font: 400 clamp(11.5px, 0.95vw, 13.5px) / 1.6 var(--mono);
-  color: rgba(242, 239, 232, 0.88);
-  text-shadow: 0 1px 12px rgba(11, 18, 32, 0.7);
+  margin: 0.5em auto 0;
+  max-width: min(660px, 88vw);
+  font: 500 clamp(11px, 1.05vw, 16px) / 1.2 var(--serif);
 }
 
 .scroll-cue {
@@ -192,26 +205,6 @@
 @keyframes cuePulse {
   0%, 100% { opacity: 0.6; }
   50% { opacity: 1; }
-}
-
-/* wide screens: the face fills the middle, so the headline sits in the empty left column */
-@media (min-aspect-ratio: 5/4) {
-  .hero-copy {
-    left: clamp(40px, 6vw, 110px);
-    bottom: clamp(72px, 16vh, 180px);
-    width: min(460px, 28vw);
-    transform: none;
-    text-align: left;
-  }
-  .hero-copy h1 {
-    font-size: clamp(40px, 4.6vw, 76px);
-  }
-  .hero-copy p {
-    margin-left: 0;
-  }
-  .scroll-cue {
-    align-items: flex-start;
-  }
 }
 
 /* ---------- Sticker stop captions (exact résumé text) ---------- */
@@ -283,6 +276,9 @@
 
 /* ---------- Phones ---------- */
 @media (max-width: 640px) {
+  .hero-copy::before {
+    display: none;
+  }
   .hero-copy {
     bottom: 0;
     width: 100%;
